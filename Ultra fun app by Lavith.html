@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ultra Fun Name App</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+  overflow-x:hidden;
+  background:linear-gradient(-45deg,#000,#111,#000,#1a1a1a);
+  background-size:400% 400%;
+  animation:bg 10s infinite;
+  transition:0.5s;
+}
+
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* Splash */
+#splash{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:black;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+#splash h1{
+  color:gold;
+  text-shadow:0 0 20px gold;
+}
+
+#splash p{
+  color:gold;
+  margin-top:10px;
+  text-shadow:0 0 10px gold;
+}
+
+/* UI */
+.container{margin-top:70px}
+
+.box{
+  background:rgba(255,255,255,0.08);
+  padding:15px;
+  margin:10px auto;
+  width:85%;
+  border-radius:15px;
+  backdrop-filter:blur(10px);
+}
+
+input{
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  width:70%;
+}
+
+button{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:10px;
+  background:gold;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#name{color:gold;font-size:28px}
+
+/* floating emoji */
+.emoji{
+  position:fixed;
+  animation:float 6s linear infinite;
+}
+
+@keyframes float{
+  from{transform:translateY(100vh)}
+  to{transform:translateY(-10vh)}
+}
+
+/* watermark */
+.watermark{
+  position:fixed;
+  bottom:12px;
+  right:12px;
+  font-size:16px;
+  color:gold;
+  font-weight:bold;
+  text-shadow:0 0 10px gold;
+  animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+  from{opacity:0.6; transform:scale(1)}
+  to{opacity:1; transform:scale(1.1)}
+}
+
+/* CHATBOT */
+#chatBox{
+  display:none;
+  position:fixed;
+  bottom:0;
+  right:0;
+  width:300px;
+  height:400px;
+  background:#111;
+  border:2px solid gold;
+  border-radius:10px;
+  flex-direction:column;
+}
+
+#chatLog{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+  font-size:14px;
+  text-align:left;
+}
+
+#chatInput{width:70%}
+
+.msg{margin:5px 0}
+.user{color:cyan}
+.bot{color:gold}
+
+</style>
+</head>
+
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <h1>✨ ULTRA FUN APP ✨</h1>
+  <p>Powered by Lavith 💎</p>
+</div>
+
+<div class="container">
+
+<h2>Enter Name ⚡</h2>
+
+<input id="nameInput" placeholder="Type name">
+<br>
+
+<button onclick="clickSound();generate()">Generate</button>
+<button onclick="toggleVoice()">🇮🇳/🇺🇸 Voice</button>
+<button onclick="story()">📸 Story</button>
+<button onclick="openChat()">🤖 Chat AI</button>
+<button onclick="changeTheme()">🎨 Theme</button>
+<button onclick="motivateMe()">💡 Motivate Me</button>
+
+<div id="result">
+
+  <div class="box">
+    <h1 id="emoji"></h1>
+    <h2 id="name"></h2>
+    <p>Lucky Color: <span id="color"></span></p>
+    <p id="funny"></p>
+    <p id="daily"></p>
+    <p style="color:gold;font-weight:bold;">✨ Made by Lavith ✨</p>
+  </div>
+
+  <div class="box">
+    <h3>Meaning</h3>
+    <p id="meaning"></p>
+  </div>
+
+  <div class="box">
+    <h3>Thought</h3>
+    <p id="thought"></p>
+  </div>
+
+  <div class="box">
+    <h3>💡 Motivation</h3>
+    <p id="motivationText">Click button to get motivation 🔥</p>
+  </div>
+
+</div>
+
+</div>
+
+<!-- CHATBOT -->
+<div id="chatBox">
+  <div id="chatLog"></div>
+  <div>
+    <input id="chatInput" placeholder="Ask anything">
+    <button onclick="sendMsg()">Send</button>
+  </div>
+</div>
+
+<div class="watermark">✨ Lavith Ultra Fun ✨</div>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<script>
+
+setTimeout(()=>document.getElementById("splash").style.display="none",3000);
+
+/* SOUND */
+function clickSound(){
+ let s=new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+ s.play();
+}
+
+/* floating emoji */
+const emojis=["🔥","✨","💎","⚡","🚀"];
+for(let i=0;i<15;i++){
+ let d=document.createElement("div");
+ d.className="emoji";
+ d.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+ d.style.left=Math.random()*100+"vw";
+ d.style.animationDuration=(Math.random()*5+3)+"s";
+ document.body.appendChild(d);
+}
+
+const thoughts=[
+"Believe in yourself 🔥",
+"Success is near 🚀",
+"Stay strong 💪",
+"Never quit 💎"
+];
+
+const funny=[
+"😎 Success tumhe dhoondh rahi hai",
+"🤣 WiFi strong rakho bas",
+"🚀 Big dreams loading..."
+];
+
+const colors=["Red 🔴","Blue 🔵","Green 🟢","Yellow 🟡","Purple 🟣"];
+
+const meanings={
+  lavith:"Creative mind & future leader",
+  rahul:"Light of wisdom",
+  arjun:"Strong warrior"
+};
+
+/* DAILY */
+function daily(){
+ let msgs=[
+ "Aaj tera lucky day hai 🍀",
+ "Focus karo, success near hai 🚀",
+ "Smile karo 😎 sab theek hoga"
+ ];
+ return msgs[Math.floor(Math.random()*msgs.length)];
+}
+
+/* MOTIVATION */
+const motivation=[
+"🔥 Tum ruk gaye to sapne bhi ruk jayenge",
+"💪 Mehnat kabhi waste nahi jaati",
+"🚀 Aaj struggle hai, kal success hoga",
+"⚡ Consistency hi real power hai",
+"💎 Tum special ho, believe it",
+"🏆 Har din ek naya chance hai",
+"🌟 Gir ke uthna hi real strength hai"
+];
+
+function motivateMe(){
+ let msg = motivation[Math.floor(Math.random()*motivation.length)];
+ document.getElementById("motivationText").innerText = msg;
+
+ let speech = new SpeechSynthesisUtterance(msg);
+ window.speechSynthesis.speak(speech);
+}
+
+let isHindi=false;
+
+/* GENERATE */
+function generate(){
+
+ let name=document.getElementById("nameInput").value;
+ if(!name){alert("Enter name");return}
+
+ document.getElementById("result").style.display="block";
+
+ document.getElementById("emoji").innerText=
+ emojis[Math.floor(Math.random()*emojis.length)];
+
+ document.getElementById("name").innerText=name;
+
+ document.getElementById("meaning").innerText=
+ meanings[name.toLowerCase()] || "Unique personality";
+
+ document.getElementById("thought").innerText=
+ thoughts[Math.floor(Math.random()*thoughts.length)];
+
+ document.getElementById("color").innerText=
+ colors[Math.floor(Math.random()*colors.length)];
+
+ document.getElementById("funny").innerText=
+ funny[Math.floor(Math.random()*funny.length)];
+
+ document.getElementById("daily").innerText="🌟 "+daily();
+
+ speak(name);
+}
+
+/* VOICE */
+function toggleVoice(){
+ isHindi=!isHindi;
+ alert(isHindi?"Hindi Voice ON":"English Voice ON");
+}
+
+function speak(name){
+ let text=isHindi?
+ "Namaste "+name+" tum ek strong personality ho":
+ "Hello "+name+" you are amazing";
+
+ let speech=new SpeechSynthesisUtterance(text);
+ speech.lang=isHindi?"hi-IN":"en-US";
+ window.speechSynthesis.speak(speech);
+}
+
+/* STORY */
+function story(){
+ let c=document.getElementById("canvas");
+ let ctx=c.getContext("2d");
+
+ c.width=400;c.height=400;
+
+ ctx.fillStyle="black";
+ ctx.fillRect(0,0,400,400);
+
+ ctx.fillStyle="gold";
+ ctx.font="20px Arial";
+ ctx.fillText("Ultra Fun App",120,50);
+
+ ctx.fillStyle="white";
+ ctx.fillText(document.getElementById("name").innerText,140,200);
+
+ let link=c.toDataURL("image/png");
+
+ let a=document.createElement("a");
+ a.href=link;
+ a.download="story.png";
+ a.click();
+}
+
+/* THEME */
+function changeTheme(){
+ let colors=["#000","#111","#1a1a1a","#002233","#220022"];
+ document.body.style.background=colors[Math.floor(Math.random()*colors.length)];
+}
+
+/* CHATBOT */
+function openChat(){
+ document.getElementById("chatBox").style.display="flex";
+ addBot("Hello 😎 I am your AI buddy!");
+}
+
+function sendMsg(){
+ let input=document.getElementById("chatInput");
+ let msg=input.value;
+ if(!msg) return;
+
+ addUser(msg);
+ input.value="";
+ setTimeout(()=>botReply(msg),500);
+}
+
+function addUser(t){
+ let d=document.createElement("div");
+ d.className="msg user";
+ d.innerText="You: "+t;
+ chatLog.appendChild(d);
+}
+
+function addBot(t){
+ let d=document.createElement("div");
+ d.className="msg bot";
+ d.innerText="AI: "+t;
+ chatLog.appendChild(d);
+}
+
+function botReply(msg){
+ msg=msg.toLowerCase();
+ let reply="Samajh nahi aaya 🤔";
+
+ if(msg.includes("hi")) reply="Hello bhai 😎";
+ else if(msg.includes("future")) reply="Bright hai 🚀";
+ else if(msg.includes("joke")) reply="WiFi slow 😂";
+
+ addBot(reply);
+}
+
+</script>
+
+</body>
+</html>
